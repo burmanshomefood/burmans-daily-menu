@@ -182,12 +182,10 @@ async function init() {
     }
   }
 
-  // If we have menusData, try to get today's entry
-  if (menusData && todayKey in menusData) {
-    currentDayMenu = menusData[selectedDateKey];
-  } else {
-    currentDayMenu = null;
-  }
+  // Load the currently selected date (Today by default).
+  currentDayMenu = menusData && menusData[selectedDateKey]
+    ? menusData[selectedDateKey]
+    : null;
 
   // Build category chips (if data exists)
   buildCategoryChips();
@@ -313,7 +311,7 @@ function renderMenuForActiveMeal(categoryFilter = null) {
   if (!mealObj || typeof mealObj !== 'object') {
     const note = document.createElement('div');
     note.className = 'empty-state';
-    note.textContent = `Today's ${capitalizeFirst(activeMeal)} Menu is not updated yet.`;
+    note.textContent = `${getSelectedDateLabel()} ${capitalizeFirst(activeMeal)} Menu is not updated yet.`;
     menuEl.appendChild(note);
     appendLastUpdated();
     return;
@@ -334,7 +332,7 @@ function renderMenuForActiveMeal(categoryFilter = null) {
   if (allBlank) {
     const msg = document.createElement('div');
     msg.className = 'empty-state';
-    msg.textContent = `Today's ${capitalizeFirst(activeMeal)} Menu is not updated yet.`;
+    msg.textContent = `${getSelectedDateLabel()} ${capitalizeFirst(activeMeal)} Menu is not updated yet.`;
     menuEl.appendChild(msg);
     appendLastUpdated();
     return;
@@ -442,11 +440,28 @@ function clearMenuArea() {
 }
 
 /* global not updated */
+function getSelectedDateLabel() {
+  if (selectedDateKey === tomorrowKey) return "Tomorrow's";
+  if (selectedDateKey === todayKey) return "Today's";
+  return formatDateShortFromKey(selectedDateKey);
+}
+
+function formatDateShortFromKey(key) {
+  const parts = key.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return "Selected";
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  return d.toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short'
+  });
+}
+
 function showGlobalNotUpdated() {
   clearMenuArea();
   const msg = document.createElement('div');
   msg.className = 'empty-state';
-  msg.textContent = "Today's Menu is not updated yet.";
+  msg.textContent = `${getSelectedDateLabel()} Menu is not updated yet.`;
   menuEl.appendChild(msg);
   appendLastUpdated();
 }
@@ -484,6 +499,18 @@ function formatMenuSelectorDate(date) {
   });
 }
 
+function updateDateSelectorUI() {
+  const todayButton = document.getElementById('today-menu-button');
+  const tomorrowButton = document.getElementById('tomorrow-menu-button');
+  if (!todayButton || !tomorrowButton) return;
+
+  const todaySelected = selectedDateKey === todayKey;
+  todayButton.classList.toggle('active', todaySelected);
+  tomorrowButton.classList.toggle('active', !todaySelected);
+  todayButton.setAttribute('aria-pressed', todaySelected ? 'true' : 'false');
+  tomorrowButton.setAttribute('aria-pressed', todaySelected ? 'false' : 'true');
+}
+
 function initializeMenuDateSelector() {
   const todayButton = document.getElementById('today-menu-button');
   const tomorrowButton = document.getElementById('tomorrow-menu-button');
@@ -499,33 +526,27 @@ function initializeMenuDateSelector() {
   if (todayDateEl) todayDateEl.textContent = formatMenuSelectorDate(today);
   if (tomorrowDateEl) tomorrowDateEl.textContent = formatMenuSelectorDate(tomorrow);
 
-  const setActive = (button) => {
-    todayButton.classList.toggle('active', button === todayButton);
-    tomorrowButton.classList.toggle('active', button === tomorrowButton);
-    todayButton.setAttribute('aria-pressed', button === todayButton ? 'true' : 'false');
-    tomorrowButton.setAttribute('aria-pressed', button === tomorrowButton ? 'true' : 'false');
-  };
+  todayButton.addEventListener('click', () => selectMenuDate(todayKey));
+  tomorrowButton.addEventListener('click', () => selectMenuDate(tomorrowKey));
 
-  const selectDate = (dateKey, button) => {
-    selectedDateKey = dateKey;
-    setActive(button);
+  updateDateSelectorUI();
+}
 
-    /* Reuse the existing menu rendering entry point when available. */
-    if (typeof loadMenu === 'function') {
-      loadMenu();
-    } else if (typeof renderMenu === 'function') {
-      renderMenu();
-    } else if (typeof fetchMenu === 'function') {
-      fetchMenu();
-    } else if (typeof updateMenu === 'function') {
-      updateMenu();
-    }
-  };
+async function selectMenuDate(dateKey) {
+  if (selectedDateKey === dateKey) return;
 
-  todayButton.addEventListener('click', () => selectDate(todayKey, todayButton));
-  tomorrowButton.addEventListener('click', () => selectDate(tomorrowKey, tomorrowButton));
+  selectedDateKey = dateKey;
 
-  setActive(todayButton);
+  // Load the selected date. If it doesn't exist, currentDayMenu becomes null.
+  currentDayMenu = menusData && menusData[selectedDateKey]
+    ? menusData[selectedDateKey]
+    : null;
+
+  updateDateSelectorUI();
+
+  // Rebuild categories for the newly selected date and render the selected meal.
+  buildCategoryChips();
+  await renderMenuWithFade();
 }
 
 if (document.readyState === 'loading') {

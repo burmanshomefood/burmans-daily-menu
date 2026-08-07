@@ -261,65 +261,61 @@ body{
 }
 
 
+
 /* Today / Tomorrow menu date selector */
 .menu-date-selector {
   display: flex;
-  gap: 10px;
-  width: min(100%, 760px);
-  margin: 14px auto 0;
+  gap: 8px;
+  width: min(100%, 520px);
 }
 
 .menu-date-button {
   flex: 1 1 0;
   min-width: 0;
-  border: 1px solid rgba(0, 0, 0, 0.10);
-  border-radius: 14px;
-  padding: 11px 14px;
-  background: rgba(255, 255, 255, 0.82);
-  color: inherit;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
   cursor: pointer;
   text-align: center;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border-color var(--transition);
 }
 
 .menu-date-button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 5px 16px rgba(0,0,0,0.10);
 }
 
 .menu-date-button.active {
-  border-color: currentColor;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10);
+  border-color: rgba(124,58,237,0.45);
+  background: linear-gradient(90deg, rgba(124,58,237,0.18), rgba(245,158,11,0.06));
+  box-shadow: 0 6px 18px rgba(124,58,237,0.12);
 }
 
 .menu-date-button-title {
   display: block;
   font-weight: 700;
   line-height: 1.2;
+  color: var(--heading);
 }
 
 .menu-date-button-date {
   display: block;
-  margin-top: 3px;
-  font-size: 0.86em;
-  opacity: 0.72;
+  margin-top: 2px;
+  font-size: 0.82em;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .meta-group { flex-wrap: wrap; justify-content: flex-end; }
+  .meta-item.date { flex: 1 1 100%; justify-content: flex-end; }
+  .menu-date-selector { width: 100%; }
 }
 
 @media (max-width: 520px) {
-  .menu-date-selector {
-    gap: 8px;
-  }
-
-  .menu-date-button {
-    padding: 10px 8px;
-    border-radius: 12px;
-  }
-
-  .menu-date-button-title {
-    font-size: 0.92rem;
-  }
-
-  .menu-date-button-date {
-    font-size: 0.78rem;
-  }
+  .menu-date-selector { gap: 6px; }
+  .menu-date-button { padding: 9px 7px; border-radius: 10px; }
+  .menu-date-button-title { font-size: 0.88rem; }
+  .menu-date-button-date { font-size: 0.76rem; }
 }
