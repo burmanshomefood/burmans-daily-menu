@@ -1,0 +1,32 @@
+{
+  "menus": {
+    "2026-08-07": {
+      "lunch": {
+        "Veg Curry": "Aloo Methi, Mix Veg, Bhindi Masala",
+        "Dry Sabji or Side Dish": "Jeera Aloo, Baingan Bharta",
+        "Dal": "Dal Tadka, Dal Makhani",
+        "Add-Ons": ""
+      },
+      "dinner": {
+        "Veg Curry": "Soyabean alu sabji",
+        "Dry Sabji or Side Dish": "Alu Bhujia",
+        "Dal": "Dal",
+        "Add-Ons": ""
+      }
+    },
+    "2026-08-08": {
+      "lunch": {
+        "Veg Curry": "Paneer, Mix Veg, Bhindi Masala",
+        "Dry Sabji or Side Dish": "Alu Bhujia",
+        "Dal": "Moong Dal Tadka",
+        "Add-Ons": ""
+      },
+      "dinner": {
+        "Veg Curry": "Parwal alu sabji",
+        "Dry Sabji or Side Dish": "Alu fry",
+        "Dal": "Dal",
+        "Add-Ons": ""
+      }
+    }
+  }
+}

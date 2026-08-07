@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Burman's Home Food</title>
+  <meta name="description" content="Burman's Home Food — premium home-style Lunch & Dinner menu. Static site, loads menu.json." />
+  <meta name="theme-color" content="#071025" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- <a class="skip-link" href="#menu">Skip to menu</a> -->
+
+  <!-- Header (sticky, gradient, glass) -->
+  <header class="site-header" role="banner">
+    <div class="header-inner container">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="#FDE68A"/>
+            <path d="M8 14c0-2 3-3 4-3s4 1 4 3" stroke="#7C3AED" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M9 9h6" stroke="#7C3AED" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="title">Burman's Home Food</div>
+          <div class="subtitle">Home Style Meals</div>
+        </div>
+      </div>
+
+      <div class="meta-group" aria-hidden="false">
+        <div class="meta-item date" aria-live="polite">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+          <div class="menu-date-selector" id="menu-date-selector" role="group" aria-label="Menu date">
+        <button type="button" class="menu-date-button active" id="today-menu-button" data-menu-date="today" aria-pressed="true">
+          <span class="menu-date-button-title">Today's Menu</span>
+          <span class="menu-date-button-date" id="today-menu-date">—</span>
+        </button>
+        <button type="button" class="menu-date-button" id="tomorrow-menu-button" data-menu-date="tomorrow" aria-pressed="false">
+          <span class="menu-date-button-title">Tomorrow's Menu</span>
+          <span class="menu-date-button-date" id="tomorrow-menu-date">—</span>
+        </button>
+      </div>
+        </div>
+
+        <div class="meta-item delivery" title="Free delivery area">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 7h13l4 4v6H3z" stroke="currentColor" stroke-width="1.2" fill="none"/><circle cx="7.5" cy="18.5" r="1.5" fill="currentColor"/><circle cx="18.5" cy="18.5" r="1.5" fill="currentColor"/></svg>
+          <span>Free Delivery in Electronic City</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero container">
+      <h1 class="hero-title">Delicious home-cooked meals — seasonal, fresh, made with care</h1>
+      <p class="hero-sub">Toggle between warm Lunch and cozy Dinner. Today's menu is loaded automatically.</p>
+
+      <div class="meal-tabs" role="tablist" aria-label="Meal tabs">
+        <button id="tab-lunch" class="meal-tab ripple" role="tab" aria-pressed="true" data-meal="lunch" aria-controls="menu">
+          <div class="left">
+            <div class="emoji" aria-hidden="true">🍛</div>
+            <div class="labels">
+              <div class="label">Lunch</div>
+              <div class="sub">Wholesome midday meals</div>
+            </div>
+          </div>
+          <div class="chev" aria-hidden="true">›</div>
+        </button>
+
+        <button id="tab-dinner" class="meal-tab ripple" role="tab" aria-pressed="false" data-meal="dinner" aria-controls="menu">
+          <div class="left">
+            <div class="emoji" aria-hidden="true">🌙</div>
+            <div class="labels">
+              <div class="label">Dinner</div>
+              <div class="sub">Comforting evening plates</div>
+            </div>
+          </div>
+          <div class="chev" aria-hidden="true">›</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="controls container">
+      <label class="search" for="menu-search" title="Search menu">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input id="menu-search" type="search" placeholder="Search dishes, ingredients..." aria-label="Search menu" autocomplete="off">
+      </label>
+    </div>
+    <section style="margin-left: 12px;" class="categories" id="categories" aria-label="Menu categories"></section>
+  </header>
+
+  <main class="container main" id="main" role="main">
+    
+
+    <!-- loading overlay & spinner -->
+    <div id="loader" class="loader" aria-hidden="true">
+      <div class="spinner" role="status" aria-label="Loading menu"></div>
+    </div>
+
+    <!-- skeleton area while loading -->
+    <div id="skeletons" class="menu-grid skeleton-grid" aria-hidden="true"></div>
+
+    <!-- actual menu cards will be injected here -->
+    <section id="menu" class="menu-grid" aria-live="polite" aria-busy="false" tabindex="0"></section>
+    <br/>
+    <div id="menu-empty" class="empty-state" hidden>
+      <p>No items match your search / selection.</p>
+    </div>
+  </main>
+
+  <!-- PREMIUM FOOTER (includes Call, WhatsApp, Maps, Rating, Floating WA) -->
+  <footer class="site-footer premium-footer" id="premium-footer" role="contentinfo">
+    <div class="container footer-grid">
+      <div class="footer-left">
+        <div class="contact-row">
+          <a id="call-now-btn" class="btn btn-call ripple" href="#" aria-label="Call now">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 3v4c0 7 6 13 13 13h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+            <span>Call Now</span>
+          </a>
+
+          <a id="whatsapp-btn" class="btn btn-whatsapp ripple" href="#" target="_blank" rel="noopener" aria-label="Order on WhatsApp">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 11.5a8.8 8.8 0 1 0-2.4 5.8L22 22l1.2-3.4A8.8 8.8 0 0 0 21 11.5z" stroke="currentColor" stroke-width="1" fill="currentColor"/></svg>
+            <span>WhatsApp Order</span>
+          </a>
+
+          <a id="maps-btn" class="btn btn-maps ripple" href="#" target="_blank" rel="noopener" aria-label="Open in Google Maps">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2s4 2 4 6a4 4 0 0 1-8 0c0-4 4-6 4-6z" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+            <span>Google Maps</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-center">
+        <a id="google-rating" class="google-rating" href="#" target="_blank" rel="noopener" aria-label="Google rating">
+          <div class="rating-badge">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 17.3L7 20l1.2-5.2L4 11h5.5L12 6l2.5 5H20l-4.2 3.8L17 20z" fill="currentColor"/></svg>
+            <div class="rating-text">
+              <strong id="rating-value">4.8</strong>
+              <span class="reviews">Google Rating</span>
+            </div>
+          </div>
+        </a>
+
+        <div class="copyright">
+          © <span id="footer-year"></span> Burman's Home Food — Designed for Burman's Home Food
+        </div>
+      </div>
+
+      <div class="footer-right">
+        <nav class="small-links" aria-label="Footer links">
+          <a id="privacy-link" href="#" class="link">Privacy</a>
+          <a id="terms-link" href="#" class="link">Terms</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Floating WhatsApp button (mobile) -->
+    <a id="floating-whatsapp" class="floating-whatsapp" href="#" aria-label="WhatsApp order" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 11.5a8.8 8.8 0 1 0-2.4 5.8L22 22l1.2-3.4A8.8 8.8 0 0 0 21 11.5z" fill="white"/></svg>
+    </a>
+  </footer>
+
+  <!-- Inline fallback menu JSON (used only when fetch('menu.json') fails, for local file preview). -->
+  <script id="menu-json-inline" type="application/json">
+{
+  "menus": {
+    "2026-08-07": {
+      "lunch": {
+        "Veg Curry": "Aloo Methi, Mix Veg, Bhindi Masala",
+        "Dry Sabji or Side Dish": "Jeera Aloo, Baingan Bharta",
+        "Dal": "Dal Tadka, Dal Makhani",
+        "Non-Veg Curry": "Chicken Curry, Fish Masala",
+        "Add-Ons": "Raita, Papad, Pickle"
+      },
+      "dinner": {
+        "Veg Curry": "",
+        "Dry Sabji or Side Dish": "",
+        "Dal": "",
+        "Non-Veg Curry": "",
+        "Add-Ons": ""
+      }
+    }
+  }
+}
+  </script>
+
+  <!-- Main JS (deferred) -->
+  <script src="script.js" defer></script>
+</body>
+</html>
